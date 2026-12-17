@@ -102,3 +102,8 @@ Demo: `app.html?demo=member&app&teamup` shows the app with TeamUp simulated.
 - In the app a coach sees the member view plus the Register only. Programming, people, programmes and website content stay on the website login.
 - Everyone can add a profile photo on the Account tab. It is shrunk to 512px and stored in `tf-photos/avatars/<user id>/`; a new photo replaces the old one.
 - Database: run `supabase/004_register_avatars.sql` (done on trifit-kinross).
+
+
+## The website as an app (Home Screen)
+
+`app.webmanifest` and the Apple meta tags in `app.html` let members add the members page to their Home Screen (iPhone: Safari → Share → Add to Home Screen; Android Chrome: ⋮ → Install app). Opened from there it uses the app layout (`STANDALONE` in `js/config.js`), and on iPhone Safari no longer clears the sign-in after 7 days unused. Signed-in members on a phone browser get a one-off tip to add it (`installHint` in `js/app.js`). Icons: `img/icon-192.png`, `img/icon-512.png`, `img/apple-touch-icon.png`.
