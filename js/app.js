@@ -4,7 +4,7 @@
 import * as auth from './data.js';
 import * as db from './portal.js';
 import { DAYS } from './defaults.js';
-import { APP } from './config.js';
+import { APP, NATIVE, STANDALONE } from './config.js';
 
 if (APP) document.documentElement.classList.add('appmode');
 
@@ -111,7 +111,31 @@ async function boot() {
       db.teamup('sync').then(() => db.me()).then((m) => { if (m) ME = m; }).catch(() => {});
   });
   drawTabs(); openTab(TAB);
+  installHint();
   if (CONFIRMED) flash('Email confirmed. If you signed up in the TRI FIT app, go back to the app and sign in.');
+}
+// On a phone browser (not the app, not already on the Home Screen), a one-off tip to add the site to the
+// Home Screen: it then opens full screen like an app and, on iPhone, Safari doesn't clear its sign-in.
+let installEvt = null;
+addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; installHint(); });
+function installHint() {
+  const el = $('#install-hint');
+  if (!el || NATIVE || STANDALONE || !ME || ME.demo) return;
+  try { if (localStorage.getItem('tf-install-hint') === 'no') return; } catch { /* private mode */ }
+  const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), android = /Android/.test(ua);
+  if (!ios && !android) return;
+  const how = installEvt ? '' : ios
+    ? (/CriOS|FxiOS|EdgiOS/.test(ua) ? 'Tap the Share button, then <b>Add to Home Screen</b>.' : 'Tap the Share button <span aria-hidden="true">(the square with an arrow)</span> at the bottom, then <b>Add to Home Screen</b>.')
+    : 'Tap the ⋮ menu, then <b>Add to Home screen</b> or <b>Install app</b>.';
+  el.innerHTML = `<span><b>Add TRI FIT to your Home Screen.</b> It opens like an app and keeps you signed in. ${how}</span>
+    <span class="formrow">${installEvt ? '<button class="btn sm" type="button" data-inst="go">Add it</button>' : ''}<button class="ib" type="button" data-inst="no">Not now</button></span>`;
+  el.hidden = false;
+  el.onclick = async (e) => {
+    const b = e.target.closest('[data-inst]'); if (!b) return;
+    if (b.dataset.inst === 'go' && installEvt) { installEvt.prompt(); await installEvt.userChoice.catch(() => {}); installEvt = null; }
+    try { localStorage.setItem('tf-install-hint', 'no'); } catch { /* private mode */ }
+    el.hidden = true;
+  };
 }
 function showLogin(msg) { show('#login-view'); if (msg) { $('#l-error').textContent = msg; $('#l-error').hidden = false; } }
 let AUTO_SYNCED = false;

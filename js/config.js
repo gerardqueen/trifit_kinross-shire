@@ -15,6 +15,8 @@ export const WEB_APP_URL = 'https://gerardqueen.github.io/trifit_kinross-shire/a
 // see it. Everyone, coaches and admins included, gets the member view there; programming and
 // admin tools stay on the website.
 export const NATIVE = !!(typeof window !== 'undefined' && window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
-export const APP = NATIVE || new URLSearchParams(location.search).has('app');
+// Opened from the Home Screen (iPhone or Android): use the app layout, as in the iPhone app.
+export const STANDALONE = typeof window !== 'undefined' && (window.navigator.standalone === true || !!window.matchMedia?.('(display-mode: standalone)').matches);
+export const APP = NATIVE || STANDALONE || new URLSearchParams(location.search).has('app');
 
 export const DEMO = !SUPABASE_URL || new URLSearchParams(location.search).has('demo');
