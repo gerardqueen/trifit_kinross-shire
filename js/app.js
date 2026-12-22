@@ -112,12 +112,12 @@ async function boot() {
   });
   drawTabs(); openTab(TAB);
   installHint();
-  if (CONFIRMED) flash('Email confirmed. If you signed up in the TRI FIT app, go back to the app and sign in.');
+  if (CONFIRMED) flash('Email confirmed. If you have TRI FIT on your Home Screen, open it from there and sign in.');
 }
 // On a phone browser (not the app, not already on the Home Screen), a one-off tip to add the site to the
 // Home Screen: it then opens full screen like an app and, on iPhone, Safari doesn't clear its sign-in.
 let installEvt = null;
-addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; installHint(); });
+addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; installHint(); if (!$('#login-view').hidden) phoneGuide(); });
 function installHint() {
   const el = $('#install-hint');
   if (!el || NATIVE || STANDALONE || !ME || ME.demo) return;
@@ -137,7 +137,42 @@ function installHint() {
     el.hidden = true;
   };
 }
-function showLogin(msg) { show('#login-view'); if (msg) { $('#l-error').textContent = msg; $('#l-error').hidden = false; } }
+function showLogin(msg) { show('#login-view'); phoneGuide(); if (msg) { $('#l-error').textContent = msg; $('#l-error').hidden = false; } }
+
+// On a phone browser, before signing in: how to put TRI FIT on the Home Screen. This is where the gym's
+// QR posters land (app.html?qr). Doing it first matters on iPhone: the Home Screen app keeps its own
+// sign-in, separate from Safari, so people who sign up in Safari would have to sign in again.
+const SHARE_ICON = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 10H5v11h14V10h-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function phoneGuide() {
+  const el = $('#get-app');
+  if (!el || NATIVE || STANDALONE || DEMO_PREVIEW()) { if (el) el.hidden = true; return; }
+  const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), android = /Android/.test(ua);
+  const fromQr = new URLSearchParams(location.search).has('qr');
+  let skipped = false; try { skipped = sessionStorage.getItem('tf-guide') === 'skip'; } catch { /* private mode */ }
+  if ((!ios && !android) || (skipped && !fromQr)) { el.hidden = true; return; }
+  const inApp = /Instagram|FBAN|FBAV|FB_IAB|Messenger|WhatsApp|Snapchat|TikTok|Line\//i.test(ua);
+  const steps = inApp
+    ? [`This page opened inside another app. Tap <b>⋯</b> (top right) and choose <b>Open in ${ios ? 'Safari' : 'Chrome'}</b> (or <b>Open in browser</b>).`, 'Then follow the steps shown there to add TRI FIT to your Home Screen.']
+    : ios
+      ? [`Tap the Share button ${SHARE_ICON} ${/CriOS|FxiOS|EdgiOS/.test(ua) ? 'in the address bar' : 'at the bottom of the screen'}.`, 'Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.', 'Open <b>TRI FIT</b> from your Home Screen and create your account there.']
+      : installEvt
+        ? ['Tap <b>Install TRI FIT</b> below, then <b>Install</b>.', 'Open <b>TRI FIT</b> from your Home Screen and create your account there.']
+        : ['Tap the <b>⋮</b> menu at the top right of Chrome.', 'Tap <b>Add to Home screen</b> (or <b>Install app</b>), then <b>Install</b>.', 'Open <b>TRI FIT</b> from your Home Screen and create your account there.'];
+  el.innerHTML = `<img src="img/icon-192.png" alt="" width="56" height="56" class="ga-icon">
+    <h2 id="ga-title">Get TRI FIT on your phone</h2>
+    <p class="hint">Book classes, see the day's training and log your scores and PBs. It's free and there's nothing to download: it goes on your Home Screen like an app.</p>
+    <ol class="ga-steps">${steps.map((s) => `<li><span>${s}</span></li>`).join('')}</ol>
+    <div class="formrow">${!inApp && installEvt ? '<button class="btn" type="button" data-ga="install">Install TRI FIT</button>' : ''}<button class="linkish" type="button" data-ga="skip">Skip, sign in here instead</button></div>
+    ${ios && !inApp ? '<p class="hint">Use the TRI FIT icon from then on. Your sign-in on the Home Screen is kept separate from Safari.</p>' : ''}`;
+  el.hidden = false;
+  el.onclick = async (e) => {
+    const b = e.target.closest('[data-ga]'); if (!b) return;
+    if (b.dataset.ga === 'install' && installEvt) { installEvt.prompt(); const r = await installEvt.userChoice.catch(() => null); installEvt = null; if (r?.outcome === 'accepted') { el.innerHTML = '<h2 id="ga-title">Done</h2><p>Open <b>TRI FIT</b> from your Home Screen and create your account there.</p>'; return; } phoneGuide(); return; }
+    try { sessionStorage.setItem('tf-guide', 'skip'); } catch { /* private mode */ }
+    el.hidden = true; $('#l-email').focus();
+  };
+}
+const DEMO_PREVIEW = () => new URLSearchParams(location.search).has('demo');
 let AUTO_SYNCED = false;
 async function showWait() {
   show('#wait-view');

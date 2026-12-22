@@ -107,3 +107,23 @@ Demo: `app.html?demo=member&app&teamup` shows the app with TeamUp simulated.
 ## The website as an app (Home Screen)
 
 `app.webmanifest` and the Apple meta tags in `app.html` let members add the members page to their Home Screen (iPhone: Safari → Share → Add to Home Screen; Android Chrome: ⋮ → Install app). Opened from there it uses the app layout (`STANDALONE` in `js/config.js`), and on iPhone Safari no longer clears the sign-in after 7 days unused. Signed-in members on a phone browser get a one-off tip to add it (`installHint` in `js/app.js`). Icons: `img/icon-192.png`, `img/icon-512.png`, `img/apple-touch-icon.png`.
+
+## Running as a web app (Dec 2026)
+
+TRI FIT runs as a website members add to their Home Screen, as on Fitness Pacific. The iPhone app
+(`mobile/`, `codemagic.yaml`) is kept but not in use: there is no App Store listing to pay for or keep up.
+
+- **Members login**: a button at the top right of the website on every screen size, and in the footer.
+  Members, coaches and admins all sign in there; the account decides what they see.
+- **QR posters** (`print/`): `poster-a4-dark.pdf` and `poster-a4-light.pdf` (ink-friendly) to put up in
+  the gym, plus `qr.svg` / `qr.png` on their own. The code opens `app.html?qr`. Rebuild them with
+  `./tools/make-qr-posters.sh` (set `QR_URL` to change where it goes; fonts come from `../poster`, see the
+  top of `tools/make-qr-posters.mjs`). When the site moves to its own domain, GitHub forwards the old
+  address, so posters already printed keep working; reprint later with the new address if you like.
+- **"Get TRI FIT on your phone"** (`phoneGuide` in `js/app.js`): on a phone browser the members page shows
+  the steps for that phone before the login: iPhone Share → Add to Home Screen; Android Chrome's Install
+  button (or ⋮ → Add to Home screen); and, if the page opened inside Instagram/Facebook/WhatsApp, how to
+  open it in Safari/Chrome first. It asks people to add it **before** signing up, because on iPhone the
+  Home Screen app keeps its own sign-in, separate from Safari. "Skip, sign in here instead" hides it for
+  that visit. Signed-in members on a phone browser still get the one-off tip (`installHint`).
+

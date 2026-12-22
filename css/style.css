@@ -399,3 +399,24 @@ button.rw{width:100%;text-align:left;color:var(--text);font:inherit;cursor:point
 .reglist .rw .acts{width:auto}
 .reglist .rw .txt b{white-space:normal;overflow-wrap:anywhere;line-height:1.25}
 @media (max-width:520px){.reglist .rw{gap:10px;padding:9px 10px}.reglist .av{width:34px;height:34px;font-size:12px}.seg button{padding:10px 8px;font-size:13px;letter-spacing:.6px}.avrow .formrow{flex-wrap:wrap}}
+
+/* Members login: always visible at the top right of the website, after the menu */
+.members-login{order:3}
+.head-in .brand{margin-right:auto}
+@media (max-width:900px){.members-login{padding:9px 12px;font-size:14px}}
+@media (max-width:440px){.head-in{gap:8px}.head-in .brand span{font-size:15px}.menu-btn{padding:8px 9px;font-size:13px}.members-login{padding:8px 9px;font-size:13px;letter-spacing:.8px}}
+
+/* "Get TRI FIT on your phone": where the QR posters land */
+.gethome{margin-bottom:0;gap:12px}
+.gethome+.login{margin-top:16px}
+.gethome h2{margin:0}
+.ga-icon{width:56px;height:56px;border-radius:14px;border:1px solid var(--line)}
+.ga-steps{margin:0;padding-left:22px;display:grid;gap:10px}
+.ga-steps li::marker{font:700 16px/1 var(--cond);color:var(--gold)}
+.ico{width:20px;height:20px;vertical-align:-4px;display:inline-block}
+.ga-steps{list-style:none;padding:0;counter-reset:ga}
+.ga-steps li{counter-increment:ga;display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start}
+.ga-steps li::before{content:counter(ga);width:28px;height:28px;border-radius:50%;background:var(--chalk);color:#000;display:grid;place-items:center;font:700 16px/1 var(--cond);margin-top:1px}
+.error,.success{overflow-wrap:anywhere}
+@media (max-width:440px){.head-in .brand img{height:38px}.head-in .brand small{font-size:10px;letter-spacing:1.2px}}
+@media (max-width:370px){.head-in .brand small{display:none}}
